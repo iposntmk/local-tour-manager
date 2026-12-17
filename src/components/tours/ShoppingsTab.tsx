@@ -15,6 +15,7 @@ import { ShoppingsMobileList } from '@/components/tours/mobile/ShoppingsMobileLi
 import { TourLineTabLayout } from '@/components/tours/TourLineTabLayout';
 import { getNetCommission, getPaymentRemaining, isFullyReceived } from '@/lib/shopping-commission-utils';
 import { useShoppingCommissionMutations } from '@/hooks/useShoppingCommissionMutations';
+import { useStableHandlers } from '@/hooks/useStableHandlers';
 import { useTourLineMutations } from '@/hooks/useTourLineMutations';
 
 const REQUIRED_PIN = '0829101188';
@@ -175,6 +176,16 @@ export function ShoppingsTab({ tourId, shoppings, onChange, tour, readOnly = fal
 
   const handleCancel = resetForm;
 
+  // Handler cố định để bảng/danh sách (memo) không vẽ lại mỗi phím gõ trong form.
+  const listHandlers = useStableHandlers({
+    onEdit: handleEdit,
+    onDelete: handleDelete,
+    onAddPayment: handleAddPayment,
+    onDeletePayment: (id: string) => deletePaymentMutation.mutate(id),
+    onClearPayments: handleClearPayments,
+    onQuickReceiveFull: handleQuickReceiveFull,
+  });
+
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (pinInput === REQUIRED_PIN) {
@@ -264,12 +275,12 @@ export function ShoppingsTab({ tourId, shoppings, onChange, tour, readOnly = fal
             onSetQuickCashByShopping={setQuickCashByShopping}
             paymentForm={paymentForm}
             onPaymentFormChange={setPaymentForm}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            onAddPayment={handleAddPayment}
-            onDeletePayment={(id) => deletePaymentMutation.mutate(id)}
-            onClearPayments={handleClearPayments}
-            onQuickReceiveFull={handleQuickReceiveFull}
+            onEdit={listHandlers.onEdit}
+            onDelete={listHandlers.onDelete}
+            onAddPayment={listHandlers.onAddPayment}
+            onDeletePayment={listHandlers.onDeletePayment}
+            onClearPayments={listHandlers.onClearPayments}
+            onQuickReceiveFull={listHandlers.onQuickReceiveFull}
             isPendingAdd={addPaymentMutation.isPending}
             isPendingClear={clearPaymentsMutation.isPending}
             totalAmount={totalAmount}
@@ -282,11 +293,11 @@ export function ShoppingsTab({ tourId, shoppings, onChange, tour, readOnly = fal
             readOnly={readOnly}
             isPendingAdd={addPaymentMutation.isPending}
             isPendingClear={clearPaymentsMutation.isPending}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            onAddPayment={handleAddPayment}
-            onDeletePayment={(id) => deletePaymentMutation.mutate(id)}
-            onClearPayments={handleClearPayments}
+            onEdit={listHandlers.onEdit}
+            onDelete={listHandlers.onDelete}
+            onAddPayment={listHandlers.onAddPayment}
+            onDeletePayment={listHandlers.onDeletePayment}
+            onClearPayments={listHandlers.onClearPayments}
             totalAmount={totalAmount}
             totalTip={totalTip}
           />

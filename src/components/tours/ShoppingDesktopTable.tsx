@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,7 +50,7 @@ interface ShoppingDesktopTableProps {
   totalTip: number;
 }
 
-export function ShoppingDesktopTable({
+function ShoppingDesktopTableImpl({
   shoppings,
   readOnly,
   expandedPaymentIndex,
@@ -262,3 +262,6 @@ export function ShoppingDesktopTable({
     </>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const ShoppingDesktopTable = memo(ShoppingDesktopTableImpl);

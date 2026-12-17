@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Edit2, Trash2, MoreHorizontal, Plus, Check, WalletCards, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +44,7 @@ interface Props {
   totalTip: number;
 }
 
-export function ShoppingsMobileList({ shoppings, readOnly, isPendingAdd, isPendingClear, onEdit, onDelete, onAddPayment, onDeletePayment, onClearPayments, totalAmount, totalTip }: Props) {
+function ShoppingsMobileListImpl({ shoppings, readOnly, isPendingAdd, isPendingClear, onEdit, onDelete, onAddPayment, onDeletePayment, onClearPayments, totalAmount, totalTip }: Props) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [quickCashByKey, setQuickCashByKey] = useState<Record<string, boolean>>({});
   const [paymentForm, setPaymentForm] = useState<Omit<CommissionPayment, 'id' | 'tourShoppingId'>>({
@@ -210,3 +210,6 @@ export function ShoppingsMobileList({ shoppings, readOnly, isPendingAdd, isPendi
     </div>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const ShoppingsMobileList = memo(ShoppingsMobileListImpl);
