@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # needed to re-enable this workflow (resets GitHub's 60-day inactivity timer)
 
 jobs:
   ping:
@@ -34,3 +35,11 @@ jobs:
           }
           ping "$SUPABASE_URL/rest/v1/tours?select=id&limit=1"
           ping "$SUPABASE_URL/auth/v1/health"
+
+      # GitHub disables scheduled workflows after 60 days without repo activity.
+      # Re-enabling via the API keeps it alive without needing commits.
+      - name: Keep this workflow enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable supabase-keepalive.yml --repo "${{ github.repository }}"
