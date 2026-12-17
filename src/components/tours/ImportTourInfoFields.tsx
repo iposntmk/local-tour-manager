@@ -2,11 +2,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertCircle } from 'lucide-react';
-import { EntitySelector } from './EntitySelector';
+import { ImportEntityCombobox } from './ImportEntityCombobox';
 import type { ReviewItem } from '@/hooks/useEnhancedImportReview';
 import type { Company, Guide, Nationality } from '@/types/master';
 
-export type ImportEntityType = 'companyRef' | 'guideRef' | 'clientNationalityRef';
+export type ImportEntityType = 'companyRef' | 'landOperatorRef' | 'guideRef' | 'clientNationalityRef';
 
 interface Props {
   item: ReviewItem;
@@ -65,36 +65,22 @@ export function ImportTourInfoFields({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <Label className="text-xs font-medium">
-            Công ty {raw.company && <span className="text-muted-foreground ml-1">({raw.company})</span>}
-          </Label>
-          <div className={!tour.companyRef?.id ? 'border border-yellow-500 rounded' : ''}>
-            <EntitySelector entities={companies} selected={tour.companyRef}
-              onSelect={(e) => onUpdateEntityRef('companyRef', e)}
-              onCreateNew={onOpenCompanyDialog} placeholder="Chọn công ty" />
-          </div>
-        </div>
-        <div>
-          <Label className="text-xs font-medium">
-            HDV {raw.guide && <span className="text-muted-foreground ml-1">({raw.guide})</span>}
-          </Label>
-          <div className={!tour.guideRef?.id ? 'border border-yellow-500 rounded' : ''}>
-            <EntitySelector entities={guides} selected={tour.guideRef}
-              onSelect={(e) => onUpdateEntityRef('guideRef', e)} placeholder="Chọn HDV" />
-          </div>
-        </div>
-        <div>
-          <Label className="text-xs font-medium">
-            Quốc tịch {raw.nationality && <span className="text-muted-foreground ml-1">({raw.nationality})</span>}
-          </Label>
-          <div className={!tour.clientNationalityRef?.id ? 'border border-yellow-500 rounded' : ''}>
-            <EntitySelector entities={nationalities} selected={tour.clientNationalityRef}
-              onSelect={(e) => onUpdateEntityRef('clientNationalityRef', e)}
-              onCreateNew={onOpenNationalityDialog} placeholder="Chọn quốc tịch" />
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <ImportEntityCombobox label="Công ty mẹ" rawName={raw.company} required
+          entities={companies} selected={tour.companyRef}
+          onSelect={(e) => onUpdateEntityRef('companyRef', e)}
+          onCreateNew={onOpenCompanyDialog} placeholder="Chọn công ty mẹ" />
+        <ImportEntityCombobox label="Công ty land tour" required
+          entities={companies} selected={tour.landOperatorRef}
+          onSelect={(e) => onUpdateEntityRef('landOperatorRef', e)}
+          placeholder="Chọn công ty land tour" />
+        <ImportEntityCombobox label="HDV" rawName={raw.guide} required
+          entities={guides} selected={tour.guideRef}
+          onSelect={(e) => onUpdateEntityRef('guideRef', e)} placeholder="Chọn HDV" />
+        <ImportEntityCombobox label="Quốc tịch" rawName={raw.nationality} required
+          entities={nationalities} selected={tour.clientNationalityRef}
+          onSelect={(e) => onUpdateEntityRef('clientNationalityRef', e)}
+          onCreateNew={onOpenNationalityDialog} placeholder="Chọn quốc tịch" />
       </div>
 
       <div className="grid grid-cols-3 gap-3">

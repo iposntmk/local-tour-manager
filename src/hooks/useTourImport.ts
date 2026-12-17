@@ -342,9 +342,5 @@ export function useTourImport(queryClient: QueryClient, _baseTourQuery: TourQuer
     importMutation.mutate(tours);
   };
 
-  // Biến thể async trả về danh sách tour đã tạo — dùng cho luồng import-từ-ảnh
-  // để biết tourId mà đính ảnh gốc sau khi lưu.
-  const importToursAsync = (tours: Partial<Tour>[]) => importMutation.mutateAsync(tours);
-
-  return { importMutation, handleImport, importToursAsync };
+  return { importMutation, handleImport };
 }

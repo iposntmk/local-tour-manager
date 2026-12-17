@@ -18,6 +18,9 @@ export type EntityCaches = {
   lookups: EntityLookups;
 };
 
+/** Công ty mặc định khi nguồn import không ghi công ty / land tour. */
+export const DEFAULT_COMPANY_NAME = 'Việt Á';
+
 export const normalizeEntityName = (value?: string | null): string => {
   if (!value) return '';
   const normalized = value.normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -76,7 +79,7 @@ export const transformImportedTour = (
 ): { tour: Partial<Tour>; raw: { company: string; guide: string; nationality: string } } => {
   const tourData = data.tour || data;
   const subcollections = data.subcollections || {};
-  const companyName = tourData.company || 'Việt Á';
+  const companyName = tourData.company || DEFAULT_COMPANY_NAME;
   const guideName = tourData.tourGuide || 'Cao Hữu Tu';
   const clientNameValue = tourData.clientName || 'Client Tú';
   const nationalityName = tourData.clientNationality?.trim() || '';

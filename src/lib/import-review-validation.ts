@@ -33,6 +33,7 @@ export const buildValidationWarnings = (draft: ReviewItem[]): Record<number, str
 
     [
       entityWarning('Công ty', tour.companyRef?.id, raw.company),
+      tour.landOperatorRef !== undefined && !tour.landOperatorRef?.id ? 'Công ty land tour chưa được chọn' : null,
       entityWarning('HDV', tour.guideRef?.id, raw.guide),
       entityWarning('Quốc tịch', tour.clientNationalityRef?.id, raw.nationality),
     ].forEach((w) => { if (w) warnings.push(w); });

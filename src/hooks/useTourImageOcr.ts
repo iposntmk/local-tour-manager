@@ -4,7 +4,7 @@ import { store } from '@/lib/datastore';
 import { useAuth } from '@/contexts/AuthContext';
 import type { UserProfile } from '@/types/user';
 import type { EntityCaches } from '@/lib/import-tour-transform';
-import { loadEntityCachesFromStore, transformImportedTour } from '@/lib/import-tour-transform';
+import { DEFAULT_COMPANY_NAME, findEntityRef, loadEntityCachesFromStore, transformImportedTour } from '@/lib/import-tour-transform';
 import { buildTourImportJson, type TourImportOptions } from '@/lib/ocr/tour-image-parser';
 import { normalizeImageForOcr } from '@/lib/ocr/image-normalize';
 import type { AnalyzeResult } from '@/lib/ocr/ocr-text-utils';
@@ -33,6 +33,13 @@ const withCurrentGuide = (item: ReviewItemRaw, profile: UserProfile | null): Rev
     tour: { ...item.tour, guideRef: { id: profile.id, nameAtBooking: profile.email } },
     raw: { ...item.raw, guide: profile.email },
   };
+};
+
+/** Ảnh chương trình không ghi land tour: mặc định công ty Việt Á. */
+const withDefaultLandOperator = (item: ReviewItemRaw, caches: EntityCaches): ReviewItemRaw => {
+  if (item.tour.landOperatorRef?.id) return item;
+  const ref = findEntityRef(caches, 'company', DEFAULT_COMPANY_NAME);
+  return { ...item, tour: { ...item.tour, landOperatorRef: ref ?? { id: '', nameAtBooking: DEFAULT_COMPANY_NAME } } };
 };
 
 /**
@@ -76,7 +83,8 @@ export function useTourImageOcr() {
       // Đính JSON parser sinh ra (sourceJson) vào từng item để tab JSON đối chiếu.
       const transformed = importJson.map((t) => {
         const sourceJson = userProfile?.email ? { ...t, tour: { ...t.tour, tourGuide: userProfile.email } } : t;
-        return withCurrentGuide({ ...transformImportedTour(sourceJson, caches), sourceJson }, userProfile);
+        const item = withCurrentGuide({ ...transformImportedTour(sourceJson, caches), sourceJson }, userProfile);
+        return withDefaultLandOperator(item, caches);
       });
       setReviewItems(transformed);
       setFile(input);

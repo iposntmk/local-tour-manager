@@ -30,13 +30,19 @@ interface EnhancedImportReviewProps {
   imageFile?: File | null;
   /** OCR thô của Azure (chỉ có ở luồng import từ ảnh) để hiển thị ở tab JSON. */
   rawOcr?: unknown;
+  /** Chỉ review tab Thông tin (import từ ảnh) — không tải master data dòng chi tiết. */
+  infoOnly?: boolean;
+  /** Đang lưu: khoá nút Import để tránh bấm lặp. */
+  isImporting?: boolean;
 }
 
 const TAB_DATA = 'data';
 const TAB_IMAGE = 'image';
 const TAB_JSON = 'json';
 
-export function EnhancedImportReview({ items, onCancel, onConfirm, preloadedEntities, imageFile, rawOcr }: EnhancedImportReviewProps) {
+export function EnhancedImportReview({
+  items, onCancel, onConfirm, preloadedEntities, imageFile, rawOcr, infoOnly = false, isImporting = false,
+}: EnhancedImportReviewProps) {
   const {
     companies, guides, nationalities, destinations, expenses, ctpAllowances,
     draft, searchQuery, setSearchQuery,
@@ -55,7 +61,7 @@ export function EnhancedImportReview({ items, onCancel, onConfirm, preloadedEnti
     openShoppingDialog, setOpenShoppingDialog,
     targetIndex, setTargetIndex,
     initialEntityName, setInitialEntityName,
-  } = useEnhancedImportReview(items, preloadedEntities);
+  } = useEnhancedImportReview(items, preloadedEntities, infoOnly);
 
   const tabs = useMemo(
     () => [TAB_DATA, ...(imageFile ? [TAB_IMAGE] : []), TAB_JSON],
@@ -179,8 +185,10 @@ export function EnhancedImportReview({ items, onCancel, onConfirm, preloadedEnti
       </div>
 
       <div className="flex flex-col sm:flex-row sm:justify-between gap-2 shrink-0 sticky bottom-0 bg-background pt-2 sm:pt-3 border-t mt-2 sm:mt-3">
-        <Button variant="outline" onClick={onCancel} className="w-full sm:w-auto">Cancel</Button>
-        <Button onClick={handleImportConfirm} className="w-full sm:w-auto">Import {draft.length} tour(s)</Button>
+        <Button variant="outline" onClick={onCancel} disabled={isImporting} className="w-full sm:w-auto">Cancel</Button>
+        <Button onClick={handleImportConfirm} disabled={isImporting} className="w-full sm:w-auto">
+          {isImporting ? 'Đang import...' : `Import ${draft.length} tour(s)`}
+        </Button>
       </div>
 
       <CompanyDialog open={openCompanyDialog} onOpenChange={setOpenCompanyDialog}

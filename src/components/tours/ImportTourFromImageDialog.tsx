@@ -27,6 +27,7 @@ export const ImportTourFromImageDialog = ({ onImportAsync, trigger }: ImportTour
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [company, setCompany] = useState('');
   const [nationality, setNationality] = useState('');
+  const [isImporting, setIsImporting] = useState(false);
   const { file, isAnalyzing, reviewItems, entityCaches, rawOcr, prefetch, analyze, reset } = useTourImageOcr();
   const queryClient = useQueryClient();
 
@@ -67,33 +68,32 @@ export const ImportTourFromImageDialog = ({ onImportAsync, trigger }: ImportTour
     });
   };
 
-  const handleConfirm = async (tours: Partial<Tour>[]) => {
-    let result: { imported: Tour[]; skipped: string[] };
+  // Đính ảnh gốc cho tour vừa tạo; làm mới tab Ảnh chạy nền.
+  const attachImage = async (createdTour: Tour, source: File) => {
     try {
-      result = await onImportAsync(tours);
-    } catch {
-      // useTourImport đã hiển thị lỗi; giữ dialog mở để người dùng sửa.
-      return;
+      const path = generateTourImageStoragePath(createdTour.id, createdTour.tourCode, source);
+      await store.uploadTourImage(createdTour.id, source, path);
+      void queryClient.invalidateQueries({ queryKey: ['tourImages', createdTour.id] });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Lỗi không xác định';
+      toast.error(`Tour ${createdTour.tourCode} đã lưu nhưng đính ảnh thất bại: ${msg}`, { duration: 8000 });
     }
+  };
 
-    if (file && result.imported.length === 0) {
-      toast.warning('Không có tour nào được tạo nên ảnh chương trình chưa được đính vào tour nào.', { duration: 8000 });
-    }
-
-    // Đính ảnh gốc cho mọi tour vừa tạo (thường chỉ 1) rồi làm mới tab Ảnh.
-    for (const createdTour of result.imported) {
-      if (!file) break;
-      try {
-        const path = generateTourImageStoragePath(createdTour.id, createdTour.tourCode, file);
-        await store.uploadTourImage(createdTour.id, file, path);
-        await queryClient.invalidateQueries({ queryKey: ['tourImages', createdTour.id] });
-        toast.success(`Đã đính ảnh chương trình vào tab Ảnh của tour ${createdTour.tourCode}`);
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Lỗi không xác định';
-        toast.error(`Tour ${createdTour.tourCode} đã lưu nhưng đính ảnh thất bại: ${msg}`, { duration: 8000 });
+  const handleConfirm = async (tours: Partial<Tour>[]) => {
+    setIsImporting(true);
+    try {
+      const result = await onImportAsync(tours);
+      if (file && result.imported.length === 0) {
+        toast.warning('Không có tour nào được tạo nên ảnh chương trình chưa được đính vào tour nào.', { duration: 8000 });
       }
+      if (file) await Promise.all(result.imported.map((t) => attachImage(t, file)));
+      closeAndReset();
+    } catch {
+      // Lỗi đã được báo; giữ dialog mở để người dùng sửa.
+    } finally {
+      setIsImporting(false);
     }
-    closeAndReset();
   };
 
   return (
@@ -164,6 +164,8 @@ export const ImportTourFromImageDialog = ({ onImportAsync, trigger }: ImportTour
                 preloadedEntities={entityCaches ?? undefined}
                 imageFile={file}
                 rawOcr={rawOcr}
+                infoOnly
+                isImporting={isImporting}
               />
             </div>
           )}

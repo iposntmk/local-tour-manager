@@ -24,7 +24,7 @@ export interface ReviewItem {
   sourceJson?: unknown;
 }
 
-type EntityType = 'companyRef' | 'guideRef' | 'clientNationalityRef';
+type EntityType = 'companyRef' | 'landOperatorRef' | 'guideRef' | 'clientNationalityRef';
 
 const FUSE_OPTS = { threshold: 0.5, includeScore: true, ignoreLocation: true } as const;
 
@@ -37,6 +37,8 @@ function fuseMatch<T>(fuse: Fuse<T> | undefined, name: string): T | null {
 export function useEnhancedImportReview(
   items: ReviewItem[],
   preloadedEntities?: { companies: Company[]; guides: Guide[]; nationalities: Nationality[] },
+  /** Chỉ review tab Thông tin (import từ ảnh): bỏ tải master data của dòng chi tiết. */
+  infoOnly = false,
 ) {
   const { isGuide, userProfile } = useAuth();
   const guideId = isGuide ? (userProfile?.id ?? undefined) : undefined;
@@ -74,10 +76,10 @@ export function useEnhancedImportReview(
           preloadedEntities?.companies ? Promise.resolve(preloadedEntities.companies) : store.listCompanies({}),
           preloadedEntities?.guides ? Promise.resolve(preloadedEntities.guides) : store.listGuideUsers({}),
           preloadedEntities?.nationalities ? Promise.resolve(preloadedEntities.nationalities) : store.listNationalities({}),
-          store.listTouristDestinations({}),
-          store.listDetailedExpenses({}),
-          store.listShoppings({}),
-          store.listProvinces({}),
+          infoOnly ? Promise.resolve([] as TouristDestination[]) : store.listTouristDestinations({}),
+          infoOnly ? Promise.resolve([] as DetailedExpense[]) : store.listDetailedExpenses({}),
+          infoOnly ? Promise.resolve([] as Shopping[]) : store.listShoppings({}),
+          infoOnly ? Promise.resolve([] as Province[]) : store.listProvinces({}),
         ]);
         const activeCompanies = c.filter(x => x.status === 'active');
         const activeGuides = g.filter(x => x.status === 'active');
@@ -176,7 +178,7 @@ export function useEnhancedImportReview(
       }
     };
     load();
-  }, [items, preloadedEntities]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items, preloadedEntities, infoOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const validationWarnings = useMemo(() => buildValidationWarnings(draft), [draft]);
 

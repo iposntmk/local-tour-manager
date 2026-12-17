@@ -22,6 +22,8 @@ interface TourInfoComboboxProps {
   onOpenNewDialog?: () => void;
   createButtonTitle?: string;
   disabled?: boolean;
+  /** Bật khi nằm trong Dialog để danh sách cuộn được (Dialog khoá cuộn ngoài nội dung của nó). */
+  modal?: boolean;
   children?: React.ReactNode;
 }
 
@@ -40,6 +42,7 @@ export const TourInfoCombobox = ({
   onOpenNewDialog,
   createButtonTitle,
   disabled,
+  modal,
   children,
 }: TourInfoComboboxProps) => {
   const selectedItem = useMemo(() => items.find((i) => i.id === selectedId), [items, selectedId]);
@@ -48,7 +51,7 @@ export const TourInfoCombobox = ({
     <div className="space-y-2">
       <Label>{label}{required && ' *'}</Label>
       <div className="flex gap-2">
-        <Popover open={open} onOpenChange={onOpenChange}>
+        <Popover open={open} onOpenChange={onOpenChange} modal={modal}>
           <PopoverTrigger asChild>
             <Button
               type="button"
