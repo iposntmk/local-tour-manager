@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -33,7 +33,7 @@ interface QuickAddChecklistProps {
   defaultView?: QuickAddGroupView;
 }
 
-export function QuickAddChecklist({
+function QuickAddChecklistImpl({
   title,
   quickAdd,
   groupOrder,
@@ -109,3 +109,6 @@ export function QuickAddChecklist({
     </div>
   );
 }
+
+/** Memo: tab cha re-render mỗi phím gõ trong form; danh sách tick chỉ vẽ lại khi dữ liệu đổi. */
+export const QuickAddChecklist = memo(QuickAddChecklistImpl);

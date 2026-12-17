@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -21,7 +21,7 @@ interface QuickAddGroupedListProps {
  * Mobile: thanh chip nhóm cuộn ngang, mỗi lần chỉ hiện một nhóm để danh sách không quá dài.
  * Từ md: mọi nhóm hiện cạnh nhau thành cột, theo thứ tự trái → phải.
  */
-export function QuickAddGroupedList({ groups, groupLabel, storageKey, defaultView, onToggle }: QuickAddGroupedListProps) {
+function QuickAddGroupedListImpl({ groups, groupLabel, storageKey, defaultView, onToggle }: QuickAddGroupedListProps) {
   const [activeName, setActiveName] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const { view, toggleLimit, toggleGroup } = useQuickAddGroupView(storageKey, defaultView);
@@ -100,3 +100,6 @@ export function QuickAddGroupedList({ groups, groupLabel, storageKey, defaultVie
     </>
   );
 }
+
+/** Memo: tab cha re-render mỗi phím gõ trong form; danh sách tick chỉ vẽ lại khi dữ liệu đổi. */
+export const QuickAddGroupedList = memo(QuickAddGroupedListImpl);

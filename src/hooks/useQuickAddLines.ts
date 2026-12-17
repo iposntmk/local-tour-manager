@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { store } from '@/lib/datastore';
 import { useAuth } from '@/contexts/AuthContext';
@@ -57,23 +57,35 @@ export function useQuickAddLines<T extends QuickAddLine>({
     [enabled, frequent, sources, lines],
   );
 
-  const toggle = (option: QuickAddOption) => {
+  // Tab tạo lại buildLine/onAdd/onRemove mỗi lần render (mỗi phím gõ trong form). Giữ bản
+  // mới nhất trong ref để `toggle` ổn định → danh sách tick (memo) không phải vẽ lại khi gõ.
+  const latest = useRef({ lines, options, pendingRemoval, buildLine, onAdd, onRemove });
+  latest.current = { lines, options, pendingRemoval, buildLine, onAdd, onRemove };
+
+  const toggle = useCallback((option: QuickAddOption) => {
+    const { lines: currentLines, buildLine: build, onAdd: add, onRemove: remove } = latest.current;
     if (option.lineIndexes.length === 0) {
-      onAdd(buildLine(option.source));
+      add(build(option.source));
       return;
     }
     if (!canUntickQuickAddOption(option)) return;
     const index = option.lineIndexes[0];
-    if (needsQuickAddRemoveConfirm(lines[index], option.source)) setPendingRemoval(option);
-    else onRemove(index);
-  };
+    if (needsQuickAddRemoveConfirm(currentLines[index], option.source)) setPendingRemoval(option);
+    else remove(index);
+  }, []);
 
-  const confirmRemoval = () => {
+  const confirmRemoval = useCallback(() => {
     // Tính lại vị trí từ danh sách mới nhất: bảng có thể đã đổi trong lúc hộp thoại mở.
-    const current = options.find((option) => option.key === pendingRemoval?.key);
-    if (current && canUntickQuickAddOption(current)) onRemove(current.lineIndexes[0]);
+    const { options: currentOptions, pendingRemoval: pending, onRemove: remove } = latest.current;
+    const current = currentOptions.find((option) => option.key === pending?.key);
+    if (current && canUntickQuickAddOption(current)) remove(current.lineIndexes[0]);
     setPendingRemoval(null);
-  };
+  }, []);
 
-  return { options, toggle, pendingRemoval, confirmRemoval, cancelRemoval: () => setPendingRemoval(null) };
+  const cancelRemoval = useCallback(() => setPendingRemoval(null), []);
+
+  return useMemo(
+    () => ({ options, toggle, pendingRemoval, confirmRemoval, cancelRemoval }),
+    [options, toggle, pendingRemoval, confirmRemoval, cancelRemoval],
+  );
 }

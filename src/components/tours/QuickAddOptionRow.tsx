@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatCurrency } from '@/lib/currency-utils';
 import { canUntickQuickAddOption } from '@/lib/quick-add-utils';
@@ -9,7 +10,7 @@ interface QuickAddOptionRowProps {
 }
 
 /** Một dòng tick. Cao 44px trên mobile để dễ chạm, gọn lại từ md trở lên. */
-export function QuickAddOptionRow({ option, onToggle }: QuickAddOptionRowProps) {
+function QuickAddOptionRowImpl({ option, onToggle }: QuickAddOptionRowProps) {
   const checked = option.lineIndexes.length > 0;
   const locked = checked && !canUntickQuickAddOption(option);
 
@@ -34,3 +35,6 @@ export function QuickAddOptionRow({ option, onToggle }: QuickAddOptionRowProps) 
     </label>
   );
 }
+
+/** Memo: tab cha re-render mỗi phím gõ trong form; danh sách tick chỉ vẽ lại khi dữ liệu đổi. */
+export const QuickAddOptionRow = memo(QuickAddOptionRowImpl);
