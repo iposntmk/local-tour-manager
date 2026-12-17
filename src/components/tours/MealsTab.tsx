@@ -10,6 +10,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { NumberInputMobile } from '@/components/ui/number-input-mobile';
 import { toast } from 'sonner';
 import { useMealsTab } from '@/hooks/useMealsTab';
+import { useStableHandlers } from '@/hooks/useStableHandlers';
 import { MealsDesktopTable } from './MealsDesktopTable';
 import { NewMealDialog } from './NewMealDialog';
 import { MealsMobileList } from '@/components/tours/mobile/MealsMobileList';
@@ -67,6 +68,15 @@ export function MealsTab({ tourId, meals, onChange, tour, readOnly = false, edit
   const canEdit = (field: TourLineFieldKey) => canEditTourLineField(lineFieldAccess, field);
   const canEditLine = canEditAnyTourLineField(lineFieldAccess);
   const canSubmit = editingIndex !== null ? canEditLine : canEdit('name') && canEdit('date') && canEdit('price');
+
+  // Handler cố định để bảng/danh sách (memo) không vẽ lại mỗi phím gõ trong form.
+  const listHandlers = useStableHandlers({
+    onEdit: handleEdit,
+    onDuplicate: handleDuplicate,
+    onDelete: (idx: number) => deleteMutation.mutate(idx),
+    onDesktopGuestsChange: (idx: number, val: number | undefined) => autosaveMeal(idx, { ...meals[idx], guests: val } as Meal),
+    onMobileGuestsChange: handleMobileGuestsChange,
+  });
 
   useEffect(() => {
     if (editRequest && editRequest.index >= 0 && editRequest.index < meals.length) {
@@ -180,22 +190,19 @@ export function MealsTab({ tourId, meals, onChange, tour, readOnly = false, edit
               sortedMeals={sortedMeals} tourGuests={tour?.totalGuests || 0}
               readOnly={readOnly} totalAmount={mealsTotalAmount}
               lineFieldAccess={lineFieldAccess}
-              onEdit={handleEdit} onDuplicate={handleDuplicate}
-              onDelete={(idx) => deleteMutation.mutate(idx)}
-              onGuestsChange={(idx, val) => {
-                const updated = { ...meals[idx], guests: val };
-                autosaveMeal(idx, updated as Meal);
-              }}
+              onEdit={listHandlers.onEdit} onDuplicate={listHandlers.onDuplicate}
+              onDelete={listHandlers.onDelete}
+              onGuestsChange={listHandlers.onDesktopGuestsChange}
               tourId={tourId}
             />
         }
         mobile={
               <MealsMobileList
                 items={sortedMeals} tourGuests={tour?.totalGuests || 0}
-                readOnly={readOnly} onEdit={handleEdit} onDuplicate={handleDuplicate}
+                readOnly={readOnly} onEdit={listHandlers.onEdit} onDuplicate={listHandlers.onDuplicate}
                 lineFieldAccess={lineFieldAccess}
-                onDelete={(idx) => deleteMutation.mutate(idx)}
-                onGuestsChange={handleMobileGuestsChange} totalAmount={mealsTotalAmount}
+                onDelete={listHandlers.onDelete}
+                onGuestsChange={listHandlers.onMobileGuestsChange} totalAmount={mealsTotalAmount}
               />
         }
       />

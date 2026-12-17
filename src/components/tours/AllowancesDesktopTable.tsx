@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Edit2, Trash2, Copy, MoreHorizontal } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -27,7 +27,7 @@ interface AllowancesDesktopTableProps {
   totalQuantity: number;
 }
 
-export function AllowancesDesktopTable({
+function AllowancesDesktopTableImpl({
   allowances,
   getCategoryPriority,
   readOnly,
@@ -190,3 +190,6 @@ export function AllowancesDesktopTable({
     </Table>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const AllowancesDesktopTable = memo(AllowancesDesktopTableImpl);

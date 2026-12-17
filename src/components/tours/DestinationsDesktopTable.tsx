@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Edit2, Trash2, MoreHorizontal } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -31,7 +31,7 @@ interface DestinationsDesktopTableProps {
   totalAmount: number;
 }
 
-export function DestinationsDesktopTable({
+function DestinationsDesktopTableImpl({
   groups,
   duplicateDestinationNames,
   tourGuests,
@@ -204,3 +204,6 @@ export function DestinationsDesktopTable({
     </>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const DestinationsDesktopTable = memo(DestinationsDesktopTableImpl);

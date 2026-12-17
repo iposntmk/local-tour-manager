@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Edit2, Trash2 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { formatCurrency } from '@/lib/currency-utils';
@@ -33,7 +34,7 @@ interface Props {
   totalAmount: number;
 }
 
-export function DestinationsMobileList({ groups, duplicateDestinationNames, tourGuests, readOnly, lineFieldAccess, onEdit, onDelete, onGuestsChange, totalAmount }: Props) {
+function DestinationsMobileListImpl({ groups, duplicateDestinationNames, tourGuests, readOnly, lineFieldAccess, onEdit, onDelete, onGuestsChange, totalAmount }: Props) {
   const showName = canViewTourLineField(lineFieldAccess, 'name');
   const showPrice = canViewTourLineField(lineFieldAccess, 'price');
   const showQuantity = canViewTourLineField(lineFieldAccess, 'quantity');
@@ -95,3 +96,6 @@ export function DestinationsMobileList({ groups, duplicateDestinationNames, tour
     </div>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const DestinationsMobileList = memo(DestinationsMobileListImpl);

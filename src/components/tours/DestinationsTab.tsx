@@ -8,6 +8,7 @@ import { usePendingLineAttachments } from '@/hooks/usePendingLineAttachments';
 import { useLineFormPersistence } from '@/hooks/useLineFormPersistence';
 import { useTourLineAutosave } from '@/hooks/useTourLineAutosave';
 import { useTourLineMutations } from '@/hooks/useTourLineMutations';
+import { useStableHandlers } from '@/hooks/useStableHandlers';
 import { useQuickAddLines } from '@/hooks/useQuickAddLines';
 import { useApplyTourLineDefaults, useTourLineFallback } from '@/hooks/useTourLineDefaults';
 import { DestinationForm } from '@/components/tours/DestinationForm';
@@ -201,6 +202,13 @@ export function DestinationsTab({ tourId, destinations, onChange, tour, readOnly
     autosaveDestination(originalIndex, updated);
   };
 
+  // Handler cố định để bảng/danh sách (memo) không vẽ lại mỗi phím gõ trong form.
+  const listHandlers = useStableHandlers({
+    onEdit: handleEdit,
+    onDelete: (idx: number) => deleteMutation.mutate(idx),
+    onGuestsChange: handleGuestsChange,
+  });
+
   useEffect(() => {
     if (editingIndex === null) return;
     const latest = destinations[editingIndex];
@@ -257,9 +265,9 @@ export function DestinationsTab({ tourId, destinations, onChange, tour, readOnly
             tourGuests={tour?.totalGuests || 0}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
-            onGuestsChange={handleGuestsChange}
+            onEdit={listHandlers.onEdit}
+            onDelete={listHandlers.onDelete}
+            onGuestsChange={listHandlers.onGuestsChange}
             totalAmount={destinationsTotalAmount}
           />
         }
@@ -270,9 +278,9 @@ export function DestinationsTab({ tourId, destinations, onChange, tour, readOnly
             tourGuests={tour?.totalGuests || 0}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
-            onGuestsChange={handleGuestsChange}
+            onEdit={listHandlers.onEdit}
+            onDelete={listHandlers.onDelete}
+            onGuestsChange={listHandlers.onGuestsChange}
             totalAmount={destinationsTotalAmount}
           />
         }

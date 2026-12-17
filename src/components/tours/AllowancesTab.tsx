@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { store } from '@/lib/datastore';
 import { toast } from 'sonner';
 import type { Allowance, Tour } from '@/types/tour';
+import { useStableHandlers } from '@/hooks/useStableHandlers';
 import { useTourLineMutations } from '@/hooks/useTourLineMutations';
 import { useQuickAddLines } from '@/hooks/useQuickAddLines';
 import { toCategorizedQuickAddSources } from '@/lib/quick-add-utils';
@@ -71,12 +72,13 @@ export function AllowancesTab({ tourId, allowances, onChange, tour, readOnly = f
     return map;
   }, [allDetailedExpenses]);
 
-  const getCategoryPriority = (allowance: Allowance): number => {
+  // Gọi trong lúc render bảng nên dùng useCallback (không dùng useStableHandlers).
+  const getCategoryPriority = useCallback((allowance: Allowance): number => {
     const id = allowance.categoryId ?? nameToCategoryId.get(allowance.name);
     if (!id) return Number.POSITIVE_INFINITY;
     const idx = ALLOWANCE_CATEGORY_IDS.indexOf(id);
     return idx === -1 ? Number.POSITIVE_INFINITY : idx;
-  };
+  }, [nameToCategoryId]);
 
   const resetForm = () => {
     setEditingIndex(null);
@@ -139,6 +141,13 @@ export function AllowancesTab({ tourId, allowances, onChange, tour, readOnly = f
     addMutation.mutate({ ...allowances[index] });
   };
 
+  // Handler cố định để bảng/danh sách (memo) không vẽ lại mỗi phím gõ trong form.
+  const listHandlers = useStableHandlers({
+    onEdit: handleEdit,
+    onCopy: handleCopy,
+    onDelete: (idx: number) => deleteMutation.mutate(idx),
+  });
+
   useEffect(() => {
     if (!formData.date && tour?.startDate) {
       setFormData((prev) => ({ ...prev, date: tour.startDate! }));
@@ -167,7 +176,7 @@ export function AllowancesTab({ tourId, allowances, onChange, tour, readOnly = f
       ...allowance,
       showSeparator: rowIndex > 0 && getCategoryPriority(arr[rowIndex - 1]) !== getCategoryPriority(allowance),
     }));
-  }, [allowances, nameToCategoryId]);
+  }, [allowances, getCategoryPriority]);
 
   const allowancesTotalAmount = useMemo(
     () => allowances.reduce((sum, a) => sum + a.price * (a.quantity || 1), 0),
@@ -209,9 +218,9 @@ export function AllowancesTab({ tourId, allowances, onChange, tour, readOnly = f
             getCategoryPriority={getCategoryPriority}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onCopy={handleCopy}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
+            onEdit={listHandlers.onEdit}
+            onCopy={listHandlers.onCopy}
+            onDelete={listHandlers.onDelete}
             totalAmount={allowancesTotalAmount}
             totalQuantity={allowancesTotalQuantity}
           />
@@ -221,9 +230,9 @@ export function AllowancesTab({ tourId, allowances, onChange, tour, readOnly = f
             items={sortedAllowancesWithSeparator}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onCopy={handleCopy}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
+            onEdit={listHandlers.onEdit}
+            onCopy={listHandlers.onCopy}
+            onDelete={listHandlers.onDelete}
             totalAmount={allowancesTotalAmount}
             totalQuantity={allowancesTotalQuantity}
           />

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Edit2, Trash2, Copy, MoreHorizontal } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -37,7 +38,7 @@ interface ExpensesDesktopTableProps {
   tourDays: number;
 }
 
-export function ExpensesDesktopTable({
+function ExpensesDesktopTableImpl({
   displayExpenses,
   readOnly,
   lineFieldAccess,
@@ -223,3 +224,6 @@ export function ExpensesDesktopTable({
     </>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const ExpensesDesktopTable = memo(ExpensesDesktopTableImpl);

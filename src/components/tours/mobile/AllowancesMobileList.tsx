@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Edit2, Copy, Trash2 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { formatCurrency } from '@/lib/currency-utils';
@@ -27,7 +28,7 @@ interface Props {
   totalQuantity: number;
 }
 
-export function AllowancesMobileList({ items, readOnly, lineFieldAccess, onEdit, onCopy, onDelete, totalAmount, totalQuantity }: Props) {
+function AllowancesMobileListImpl({ items, readOnly, lineFieldAccess, onEdit, onCopy, onDelete, totalAmount, totalQuantity }: Props) {
   const showName = canViewTourLineField(lineFieldAccess, 'name');
   const showPrice = canViewTourLineField(lineFieldAccess, 'price');
   const showQuantity = canViewTourLineField(lineFieldAccess, 'quantity');
@@ -75,3 +76,6 @@ export function AllowancesMobileList({ items, readOnly, lineFieldAccess, onEdit,
     </div>
   );
 }
+
+/** Memo: chỉ vẽ lại khi dữ liệu dòng đổi, không vẽ lại khi gõ form của tab. */
+export const AllowancesMobileList = memo(AllowancesMobileListImpl);

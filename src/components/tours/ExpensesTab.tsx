@@ -10,6 +10,7 @@ import { isWaterExpense, normalizeWaterExpenseLine } from '@/lib/water-expense-u
 import { usePendingLineAttachments } from '@/hooks/usePendingLineAttachments';
 import { useLineFormPersistence } from '@/hooks/useLineFormPersistence';
 import { useTourLineAutosave } from '@/hooks/useTourLineAutosave';
+import { useStableHandlers } from '@/hooks/useStableHandlers';
 import { useTourLineMutations } from '@/hooks/useTourLineMutations';
 import { useQuickAddLines } from '@/hooks/useQuickAddLines';
 import { toCategorizedQuickAddSources } from '@/lib/quick-add-utils';
@@ -184,6 +185,15 @@ export function ExpensesTab({ tourId, expenses, onChange, tour, readOnly = false
     autosaveExpense(originalIndex, updated);
   };
 
+  // Handler cố định để bảng/danh sách (memo) không vẽ lại mỗi phím gõ trong form.
+  const listHandlers = useStableHandlers({
+    onEdit: handleEdit,
+    onDuplicate: handleDuplicate,
+    onDelete: (idx: number) => deleteMutation.mutate(idx),
+    onGuestsChange: handleGuestsChange,
+    onWaterDaysChange: handleWaterDaysChange,
+  });
+
   useEffect(() => {
     if (editingIndex === null) return;
     const latest = expenses[editingIndex];
@@ -269,11 +279,11 @@ export function ExpensesTab({ tourId, expenses, onChange, tour, readOnly = false
             displayExpenses={displayExpenses}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onDuplicate={handleDuplicate}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
-            onGuestsChange={handleGuestsChange}
-            onWaterDaysChange={handleWaterDaysChange}
+            onEdit={listHandlers.onEdit}
+            onDuplicate={listHandlers.onDuplicate}
+            onDelete={listHandlers.onDelete}
+            onGuestsChange={listHandlers.onGuestsChange}
+            onWaterDaysChange={listHandlers.onWaterDaysChange}
             totalAmount={expensesTotalAmount}
             tourGuests={tourGuests}
             tourDays={tourDays}
@@ -284,11 +294,11 @@ export function ExpensesTab({ tourId, expenses, onChange, tour, readOnly = false
             items={displayExpenses}
             readOnly={readOnly}
             lineFieldAccess={lineFieldAccess}
-            onEdit={handleEdit}
-            onDuplicate={handleDuplicate}
-            onDelete={(idx) => deleteMutation.mutate(idx)}
-            onGuestsChange={handleGuestsChange}
-            onWaterDaysChange={handleWaterDaysChange}
+            onEdit={listHandlers.onEdit}
+            onDuplicate={listHandlers.onDuplicate}
+            onDelete={listHandlers.onDelete}
+            onGuestsChange={listHandlers.onGuestsChange}
+            onWaterDaysChange={listHandlers.onWaterDaysChange}
             totalAmount={expensesTotalAmount}
             tourGuests={tourGuests}
             tourDays={tourDays}
